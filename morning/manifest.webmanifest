@@ -1,0 +1,11 @@
+{
+  "name": "아침 루틴",
+  "short_name": "아침 루틴",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#dff4fb",
+  "theme_color": "#8fd3f5",
+  "icons": [{ "src": "img/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

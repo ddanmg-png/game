@@ -101,7 +101,7 @@ const img=k=>`<img src="img/${k in PICS?k:'bed'}.webp" alt="" draggable="false">
 
 /* ---------- egg: pattern, colours and friend all come from the date ---------- */
 const EGG='M150 22C232 22 282 150 282 232C282 322 224 368 150 368C76 368 18 322 18 232C18 150 68 22 150 22z';
-const ZIG=[[0,205],[18,205],[55,184],[85,216],[120,184],[150,220],[185,186],[215,218],[246,184],[282,208],[300,208]],Z=ZIG.map(p=>p.join(' ')).join('L');
+const ZIG=[[0,292],[32,290],[62,272],[90,304],[122,268],[150,312],[180,274],[212,302],[240,272],[268,290],[300,292]],Z=ZIG.map(p=>p.join(' ')).join('L');
 const COL=[['#ff8fb1','#ffe45c','#4fc3e8','#fff'],['#5ec8c0','#ff7a59','#fff3b0','#3f6fd1'],['#ffd23f','#e2362a','#3fa66b','#fff'],['#a98be8','#ffe45c','#ff8fb1','#fff'],['#6fb7f2','#fff','#ff6f61','#ffd23f'],['#8fd16a','#ff8a3d','#fff3b0','#8a5bd1'],['#ff9f5a','#5b4bc4','#ffe9a8','#35b6a6']];
 const grid=f=>{let s='';for(let r=0;r<7;r++)for(let c=0;c<6;c++)s+=f(c*58+(r%2?29:0),40+r*54,r*6+c);return s};
 const star=(x,y,r,f,n=5,k=.45)=>`<path fill="${f}" d="M${Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2,q=i%2?r*k:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')}z"/>`;
@@ -156,13 +156,16 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth
 // steps that share no factor with the list lengths: looks random, never the same two days running
 const pick=(k,w=kid||1)=>{const o=w-1;const [y,m,d]=k.split('-').map(Number),n=Math.round(Date.UTC(y,m-1,d)/864e5);return{pat:(n*4+o*5)%PAT.length,col:(n*3+o*3)%COL.length,pal:(n*7+o*13)%PAL.length}};
 const paint=(e,id)=>`<clipPath id="${id}"><path d="${EGG}"/></clipPath><g clip-path="url(#${id})"><path fill="${COL[e.col][0]}" d="M0 0h300v390H0z"/>${PAT[e.pat](COL[e.col])}<path fill="#4a2a12" opacity=".13" d="M300 60V390H40C200 380 270 250 226 40z"/><ellipse cx="92" cy="112" rx="22" ry="44" transform="rotate(24 92 112)" fill="#fff" opacity=".5"/></g><path d="${EGG}" fill="none" stroke="#4a2a12" stroke-width="7"/>`;
-const CRACK=['M150 220L164 194 150 168 162 146','M120 184L150 220 185 186','M185 186L204 158 194 130 208 112','M185 186L215 218 246 184M215 218L206 256 224 286','M120 184L85 216 55 184','M85 216L98 254 82 284 96 308','M55 184L18 205M246 184L282 208M120 184L106 150 116 124'];
+const CRACK=['M150 312L166 280 148 246 168 212','M122 268L150 312 180 274','M180 274L202 240 190 204 208 170','M180 274L212 302 240 272','M122 268L90 304 62 272M148 246L120 222 126 190','M122 268L100 236 112 200 92 168','M62 272L38 288M240 272L262 288M168 212L152 176 166 144M202 240L232 222'];
 const NEST='<g stroke="#6b3f1d" stroke-width="4" stroke-linecap="round"><path fill="#c08a4e" d="M14 326C60 350 240 350 286 326 300 372 250 398 150 398S0 372 14 326z"/><path fill="none" d="M24 346L90 372M44 340L150 380M100 350L210 384M170 354L250 370M276 340L190 378M8 336L40 326M292 336L262 324M60 386L130 366M240 388L160 364"/></g>';
-function eggSvg(e){return `<svg viewBox="0 0 300 400" aria-hidden="true"><defs><clipPath id="ct"><path d="M-20-20H320V208L${[...ZIG].reverse().map(p=>p.join(' ')).join('L')}L-20 205z"/></clipPath><clipPath id="cb"><path d="M-20 205L${Z}L320 208V420H-20z"/></clipPath></defs>
-<g class="rays" fill="#fff6c4">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 150 150)" d="M150 150L132 0H168z"/>`).join('')}</g>
-<g class="w"><g class="pal">${pal(e.pal,30,PAL[e.pal][2]?-22:18,240)}</g><g clip-path="url(#cb)">${paint(e,'e1')}</g><g class="top"><g clip-path="url(#ct)">${paint(e,'e2')}</g></g>
-<path id="edge" d="M18 205L${ZIG.slice(2,9).map(p=>p.join(' ')).join('L')}L282 208" fill="none" ${K} style="stroke-width:7"/>
+function eggSvg(e){return `<svg viewBox="0 0 300 400" aria-hidden="true"><defs><clipPath id="ct"><path d="M-20-20H320V292L${[...ZIG].reverse().map(p=>p.join(' ')).join('L')}L-20 292z"/></clipPath><clipPath id="cb"><path d="M-20 292L${Z}L320 292V420H-20z"/></clipPath></defs>
+<g class="rays" fill="#fff6c4">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 150 150)" d="M150 150L128-35H172z"/>`).join('')}</g>
+<g class="w"><g class="pal"><g id="pal" ${K} fill="none">${PAL[e.pal][1]}</g></g><g clip-path="url(#cb)">${paint(e,'e1')}</g><g class="top"><g clip-path="url(#ct)">${paint(e,'e2')}</g></g>
+<g clip-path="url(#e1)"><path id="edge" d="M${Z}" fill="none" ${K} style="stroke-width:7"/></g>
 <g id="cr" fill="none" stroke="#4a2a12" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${CRACK.map(d=>`<path d="${d}"/>`).join('')}</g></g>${NEST}</svg>`}
+
+// fill the opening: as large as fits between the side cards; vehicles rest on the shell so their wheels show, the others stand inside it
+function fit(vehicle){const g=$('pal'),b=g.getBBox();if(!b.width)return;const bottom=vehicle?294:326,k=Math.min(300/(b.width+6),(bottom-2)/(b.height+6));g.setAttribute('transform',`translate(${150-k*(b.x+b.width/2)} ${bottom-k*(b.y+b.height+3)}) scale(${k})`)}
 
 /* ---------- state ---------- */
 const base=()=>({mark:'o',sound:true,steps:['bed','hug','eat','tidy','brush','dress','toilet','vitamin'].map(k=>({id:k,icon:k,name:PICS[k]}))});
@@ -198,7 +201,7 @@ function spots(n){const P=matchMedia('(orientation:portrait)').matches,L=Math.ce
 const MARK={o:'M52 8C22 6 8 30 10 54 12 82 32 94 54 92 80 90 94 70 91 46 88 22 70 6 44 10',v:'M14 52L40 80 88 20'};
 function draw(){
   const n=plan.steps.length,c=count(),f=full(),e=pick(today),name=PAL[e.pal][0],ek=today+'/'+kid,hatching=egg.classList.contains('hatch');
-  if(egg.dataset.d!==ek){egg.innerHTML=eggSvg(e);egg.dataset.d=ek}
+  if(egg.dataset.d!==ek){egg.innerHTML=eggSvg(e);fit(PAL[e.pal][2]);egg.dataset.d=ek}
   $('who').textContent=(kid?names[kid-1]+' ':'')+'아침 루틴';
   if(!f){clearTimeout(hatchT);egg.classList.remove('open','hatch')}else if(!hatching)egg.classList.add('open');
   const open=egg.classList.contains('open');

@@ -42,7 +42,7 @@ h1{font-size:28px;line-height:1.05}
 .rays{opacity:0;transform-origin:150px 150px}.open .rays{opacity:1;animation:sp 30s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #cards{list-style:none;margin:0;padding:0}
-#cards li{position:absolute;width:var(--w);transform:translate(-50%,-50%);--w:min(14cqw,20.5cqh)}
+#cards li{position:absolute;width:var(--w);transform:translate(-50%,-50%);--w:min(13.6cqw,26cqh)}
 .card{position:relative;display:block;width:100%;padding:0;background:var(--peach);border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #4a2a1240;transition:transform .15s}
 .card:active{transform:scale(.95)}
 .card img{display:block;width:100%;aspect-ratio:1/1.22;object-fit:cover;object-position:50% 60%;border-bottom:3px solid var(--ink);pointer-events:none}
@@ -195,8 +195,9 @@ const egg=$('egg');let hatchT=0;
 const play=c=>{egg.classList.remove('shake','hop');void egg.offsetWidth;egg.classList.add(c)};
 function spots(n){const P=matchMedia('(orientation:portrait)').matches,L=Math.ceil(n/2),out=[];
   for(let i=0;i<n;i++){const right=i>=L,m=right?n-L:L,j=right?i-L:i,end=m>2&&(j===0||j===m-1);
-    if(P){const x=(j+.5)/m*100,y=end?17:14.5;out.push([m>2?x:25+x/2,right?100-y:y])}
-    else{const y=m===1?50:m===2?32+j*36:m===3?[17.5,50,82.5][j]:[17.5,33,67,82.5][j],x=end?23.5:8.2;out.push([right?100-x:x,y])}}
+    if(P){const x=(j+.5)/m*100,y=end?17:14.5;out.push([(m>2?x:25+x/2)+'%',right?100-y:y])}
+    else{// two columns a side, packed to the screen edge so the cards can be as big as in portrait
+      const y=m===1?50:m===2?28.6+j*42.8:m===3?[20.7,50,79.3][j]:[20.7,28.6,71.4,79.3][j],x=end?'var(--w)*1.5 + 2.2cqw':'var(--w)*.5 + 1.2cqw';out.push([right?`calc(100% - (${x}))`:`calc(${x})`,y])}}
   return out}
 const MARK={o:'M52 8C22 6 8 30 10 54 12 82 32 94 54 92 80 90 94 70 91 46 88 22 70 6 44 10',v:'M14 52L40 80 88 20'};
 function draw(){
@@ -210,7 +211,7 @@ function draw(){
   egg.setAttribute('aria-label',open?name+' 나왔어요':'오늘의 알');
   $('say').textContent=!n?'할 일을 추가해 주세요':open?`${name} 나왔어요!`:f?'어? 알이 움직여요!':c?`${c}개 했어요! ${n-c}개 남았어요`:'오늘은 누가 나올까요?';
   const S=spots(n);
-  $('cards').innerHTML=plan.steps.map((s,i)=>{const d=done().includes(s.id);return `<li style="left:${S[i][0]}%;top:${S[i][1]}%"><button class="card${d?' done':''}${fresh===s.id?' new':''}" data-id="${esc(s.id)}" aria-pressed="${d}">${img(s.icon)}<span>${esc(s.name)}</span>${d?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${MARK[plan.mark]||MARK.o}"/></svg>`:''}</button></li>`}).join('');fresh='';
+  $('cards').innerHTML=plan.steps.map((s,i)=>{const d=done().includes(s.id);return `<li style="left:${S[i][0]};top:${S[i][1]}%"><button class="card${d?' done':''}${fresh===s.id?' new':''}" data-id="${esc(s.id)}" aria-pressed="${d}">${img(s.icon)}<span>${esc(s.name)}</span>${d?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${MARK[plan.mark]||MARK.o}"/></svg>`:''}</button></li>`}).join('');fresh='';
   const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);
   $('days').innerHTML=[...'월화수목금토일'].map((w,i)=>{const k=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i)),v=log[k],x=pick(k),got=v?.full&&!(k===today&&!open);
     return `<div class="${k===today?'t':''}" role="img" aria-label="${w}요일 ${got?PAL[x.pal][0]+' 나왔어요':''}"><svg viewBox="0 0 300 390">${got?pal(x.pal,10,70,280):k===today||v?.done?.length?paint(x,'d'+i):`<path d="${EGG}" fill="#fff" opacity=".55"/>`}</svg>${w}</div>`}).join('');

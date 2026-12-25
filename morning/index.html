@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>아침 루틴</title>
-<meta name="claude:search" content="태블릿에서 쓰는 어린이 아침 루틴 화면. 가운데 큰 알이 있고 양쪽에 그림 카드가 네 장씩 있다. 할 일을 마치고 카드를 누르면 동그라미가 그려지고 알이 흔들리며 금이 간다. 다 하면 알이 깨지고 공룡, 사자, 자동차 같은 친구가 나온다. 알의 무늬와 친구는 날마다, 아이마다 다르다. 두 아이가 기기를 하나씩 쓰며 기록도 따로 남는다. Kids morning routine chart, visual schedule, egg hatching reward.">
+<meta name="claude:search" content="태블릿에서 쓰는 어린이 아침 루틴 화면. 가운데 큰 알이 있고 양쪽에 그림 카드가 네 장씩 있다. 할 일을 마치고 카드를 누르면 동그라미가 그려지고 알이 흔들리며 금이 간다. 다 하면 알이 깨지고 공룡, 사자, 자동차 같은 친구가 나온다. 알의 무늬와 친구는 날마다 무작위로 뽑히고, 모두 한 번씩 나온 뒤에 다시 섞인다. Kids morning routine chart, visual schedule, egg hatching reward.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8fd3f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,7 +76,6 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px}
 .end{display:flex;flex-wrap:wrap;gap:10px;margin:18px -22px -22px;padding:12px 22px 18px;position:sticky;bottom:-22px;background:var(--paper)}
 .end button{border-radius:16px;padding:0 18px;background:var(--peach)}
 .end .save{background:var(--red);color:#fff}
-#whoDlg{text-align:center}#kids{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}#kids button{background:var(--peach);border:4px solid var(--ink);border-radius:24px;padding:16px;font-size:30px}#kids svg{display:block;height:min(34vh,220px);margin:0 auto 8px;max-width:100%}
 @media(orientation:portrait){#cards li{--w:min(21cqw,17cqh)}#egg{width:64cqw;height:46cqh}#say{order:9;flex:1 0 100%}#edit{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -87,12 +86,11 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px}
 <footer><div id="days"></div><button class="pill" id="reset">오늘 처음부터</button><claude-share></claude-share><span id="sync"></span></footer>
 </div>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">할 일 바꾸기</h2>
- <div class="f"><label>이름 <input class="nm" id="f-name" maxlength="6" style="width:9em"></label><button class="pill" id="swap" style="background:var(--peach)">다른 아이로 바꾸기</button></div>
+ <div class="f"><label>이름 <input class="nm" id="f-name" maxlength="6" placeholder="안 써도 돼요" style="width:9em"></label><button class="pill" id="again" style="background:var(--peach)">오늘 알 다시 뽑기</button></div>
  <div class="f">완료 표시 <label><input type="radio" name="mk" id="mk-o" value="o"> 동그라미</label><label><input type="radio" name="mk" id="mk-v" value="v"> 체크</label><label><input type="checkbox" id="f-sound"> 소리 내기</label></div>
  <div id="rows"></div>
  <div class="end"><button id="add">할 일 추가</button><button id="base">처음 목록으로</button><button id="cancel" style="margin-left:auto">취소</button><button class="save" id="save">저장</button></div>
 </dialog>
-<dialog id="whoDlg" aria-labelledby="wh"><h2 id="wh">이 패드는 누가 쓰나요?</h2><p>아이마다 알과 기록이 따로 있어요. 한 번 고르면 이 패드가 기억해요.</p><div id="kids"></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -153,8 +151,8 @@ const PAL=[ // 200x200 friends
 ['개구리가',`${body('#6cc24a','#e9f7c8')}<circle cx="66" cy="32" r="21" fill="#6cc24a"/><circle cx="134" cy="32" r="21" fill="#6cc24a"/><path fill="#6cc24a" d="M100 30C146 30 160 54 158 74 156 100 130 110 100 110S44 100 42 74C40 54 54 30 100 30z"/><path fill="#6cc24a" stroke="none" d="M50 40H150V60H50z"/><circle cx="66" cy="32" r="13" fill="#fff" stroke-width="4"/><circle cx="134" cy="32" r="13" fill="#fff" stroke-width="4"/><g fill="#4a2a12" stroke="none"><circle cx="68" cy="33" r="7"/><circle cx="132" cy="33" r="7"/></g>${cheeks(100,80,42)}<path fill="none" d="M64 74Q100 108 136 74"/>`]];
 const pal=(i,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 200 200" overflow="visible"><g ${K} fill="none">${PAL[i][1]}</g></svg>`;
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-// steps that share no factor with the list lengths: looks random, never the same two days running
-const pick=(k,w=kid||1)=>{const o=w-1;const [y,m,d]=k.split('-').map(Number),n=Math.round(Date.UTC(y,m-1,d)/864e5);return{pat:(n*4+o*5)%PAT.length,col:(n*3+o*3)%COL.length,pal:(n*7+o*13)%PAL.length}};
+// days recorded before eggs were drawn at random had this fixed rotation; it still shows what hatched on them
+const oldPick=k=>{const o=kid-1;const [y,m,d]=k.split('-').map(Number),n=Math.round(Date.UTC(y,m-1,d)/864e5);return{pat:(n*4+o*5)%PAT.length,col:(n*3+o*3)%COL.length,pal:(n*7+o*13)%PAL.length}};
 const paint=(e,id)=>`<clipPath id="${id}"><path d="${EGG}"/></clipPath><g clip-path="url(#${id})"><path fill="${COL[e.col][0]}" d="M0 0h300v390H0z"/>${PAT[e.pat](COL[e.col])}<path fill="#4a2a12" opacity=".13" d="M300 60V390H40C200 380 270 250 226 40z"/><ellipse cx="92" cy="112" rx="22" ry="44" transform="rotate(24 92 112)" fill="#fff" opacity=".5"/></g><path d="${EGG}" fill="none" stroke="#4a2a12" stroke-width="7"/>`;
 const CRACK=['M150 312L166 280 148 246 168 212','M122 268L150 312 180 274','M180 274L202 240 190 204 208 170','M180 274L212 302 240 272','M122 268L90 304 62 272M148 246L120 222 126 190','M122 268L100 236 112 200 92 168','M62 272L38 288M240 272L262 288M168 212L152 176 166 144M202 240L232 222'];
 const NEST='<g stroke="#6b3f1d" stroke-width="4" stroke-linecap="round"><path fill="#c08a4e" d="M14 326C60 350 240 350 286 326 300 372 250 398 150 398S0 372 14 326z"/><path fill="none" d="M24 346L90 372M44 340L150 380M100 350L210 384M170 354L250 370M276 340L190 378M8 336L40 326M292 336L262 324M60 386L130 366M240 388L160 364"/></g>';
@@ -169,19 +167,35 @@ function fit(vehicle){const g=$('pal'),b=g.getBBox();if(!b.width)return;const bo
 
 /* ---------- state ---------- */
 const base=()=>({mark:'o',sound:true,steps:['bed','hug','eat','tidy','brush','dress','toilet','vitamin'].map(k=>({id:k,icon:k,name:PICS[k]}))});
-// child 1 keeps the first version's keys; child 2 has their own
+// The page once asked which of two children a tablet belonged to. It no longer does, but a tablet that
+// answered "2" keeps its record under the "-2" keys, so that answer is still read. Everyone else is 1.
 const sfx=()=>kid===2?'-2':'',KEY=()=>'egg-routine-v1'+sfx(),DOC=k=>'routine/egg-'+k+sfx(),KID='egg-routine-kid',NAMES='egg-routine-names';
-let kid=0,names=['첫째','둘째'],gen=0,unsub=[];
-try{kid=+localStorage.getItem(KID)||0;const a=JSON.parse(localStorage.getItem(NAMES));if(a?.length===2)names=a.map(String)}catch{}
-let plan=base(),log={},draft=null,picking=-1,ac=null,today=ymd(new Date()),db=null,ready={},queue={},fresh='',lastTap={},arm=0;
-const load=()=>{plan=base();log={};try{const s=JSON.parse(localStorage.getItem(KEY()));if(s){plan=s.plan||plan;log=s.log||log}}catch{}};load();
-const local=()=>{try{localStorage.setItem(KEY(),JSON.stringify({plan,log}))}catch{}};
+let kid=1,names=['',''];
+try{kid=localStorage.getItem(KID)==='2'?2:1;const a=JSON.parse(localStorage.getItem(NAMES));if(a?.length===2)names=a.map(n=>n==='첫째'||n==='둘째'?'':String(n))}catch{}
+let plan=base(),log={},eggs={},seen={pat:[],col:[],pal:[]},draft=null,picking=-1,ac=null,today=ymd(new Date()),db=null,ready={},queue={},fresh='',lastTap={},arm=0;
+const load=()=>{plan=base();log={};eggs={};seen=null;try{const s=JSON.parse(localStorage.getItem(KEY()));if(s){plan=s.plan||plan;log=s.log||log;eggs=s.eggs||eggs;seen=s.seen||null}}catch{}
+  seen??={pat:[],col:[],pal:[...new Set(Object.keys(log).filter(d=>log[d].full).map(d=>oldPick(d).pal))]}};load();
+const local=()=>{try{localStorage.setItem(KEY(),JSON.stringify({plan,log,eggs,seen}))}catch{}};
 const say=t=>$('sync').textContent=t;
-function push(k){local();if(db&&ready[k])write(DOC(k),k==='plan'?plan:{days:log})}
+function push(k){local();if(db&&ready[k])write(DOC(k),k==='plan'?plan:{days:log,eggs,seen})}
 function write(path,v){ // one write at a time per document, last value wins; the path is fixed here so a change of child can't mix them
   const q=queue[path]||(queue[path]={});q.next=structuredClone(v);if(q.busy)return;q.busy=true;
   (async()=>{while(q.next){const v=q.next;q.next=null;try{await db.doc(path).set(v);say('')}catch{say('저장이 늦어지고 있어요. 이 패드에는 기록돼 있어요.')}}q.busy=false})()}
 const done=()=>log[today]?.done||[],count=()=>plan.steps.filter(s=>done().includes(s.id)).length,full=()=>plan.steps.length>0&&count()===plan.steps.length;
+
+/* ---------- the day's draw: like a bag of cards, everything comes out once before anything comes out again ----------
+   seen = what has come out in this round. A friend counts only once its egg has hatched, so one the child missed goes back in the bag. */
+function redraw(k){
+  const last=eggs[k]||eggs[Object.keys(eggs).filter(d=>d<k).sort().at(-1)];
+  const one=(key,n)=>{const all=Array.from({length:n},(_,i)=>i).filter(i=>i!==last?.[key]);let ok=all.filter(i=>!seen[key].includes(i));
+    if(!ok.length){seen[key]=[];ok=all}
+    return ok[Math.floor(Math.random()*ok.length)]};
+  eggs[k]={pat:one('pat',PAT.length),col:one('col',COL.length),pal:one('pal',PAL.length)};
+  seen.pat.push(eggs[k].pat);seen.col.push(eggs[k].col);see();
+  for(const d of Object.keys(eggs).sort().slice(0,-60))delete eggs[d];
+}
+function see(){if(full()){const p=(eggs[today]||oldPick(today)).pal;if(!seen.pal.includes(p))seen.pal.push(p)}}
+function pick(k){if(!eggs[k]&&!log[k]&&k===today){redraw(k);push('log')}return eggs[k]||oldPick(k)}
 
 /* ---------- sound ---------- */
 function note(f,t,l=.4,type='triangle',v=.25){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l)}
@@ -201,9 +215,9 @@ function spots(n){const P=matchMedia('(orientation:portrait)').matches,L=Math.ce
   return out}
 const MARK={o:'M52 8C22 6 8 30 10 54 12 82 32 94 54 92 80 90 94 70 91 46 88 22 70 6 44 10',v:'M14 52L40 80 88 20'};
 function draw(){
-  const n=plan.steps.length,c=count(),f=full(),e=pick(today),name=PAL[e.pal][0],ek=today+'/'+kid,hatching=egg.classList.contains('hatch');
+  const n=plan.steps.length,c=count(),f=full(),e=pick(today),name=PAL[e.pal][0],ek=[today,e.pat,e.col,e.pal].join('/'),hatching=egg.classList.contains('hatch');
   if(egg.dataset.d!==ek){egg.innerHTML=eggSvg(e);fit(PAL[e.pal][2]);egg.dataset.d=ek}
-  $('who').textContent=(kid?names[kid-1]+' ':'')+'아침 루틴';
+  $('who').textContent=(names[kid-1]+' 아침 루틴').trim();
   if(!f){clearTimeout(hatchT);egg.classList.remove('open','hatch')}else if(!hatching)egg.classList.add('open');
   const open=egg.classList.contains('open');
   const k=c&&!open?Math.max(1,Math.round(c/n*CRACK.length)):0;[...$('cr').children].forEach((p,i)=>p.style.display=i<k?'':'none');
@@ -222,7 +236,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
     b.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r-120}px) rotate(${a*200}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+320}px) rotate(${a*500}deg)`,opacity:0}],{duration:2200+Math.random()*900,easing:'ease-out'}).onfinish=()=>b.remove()}}
 function tap(id){
   const now=Date.now();if(now-(lastTap[id]||0)<1200)return;lastTap[id]=now; // a child's double tap must not undo the mark
-  const d=done(),on=!d.includes(id);log[today]={done:on?[...d,id]:d.filter(x=>x!==id)};log[today].full=full();
+  const d=done(),on=!d.includes(id);log[today]={done:on?[...d,id]:d.filter(x=>x!==id)};log[today].full=full();see();
   for(const k of Object.keys(log).sort().slice(0,-60))delete log[k];
   if(on)fresh=id;
   if(on&&log[today].full){egg.classList.remove('shake');egg.classList.add('hatch');sound('hatch');clearTimeout(hatchT);hatchT=setTimeout(()=>{egg.classList.remove('hatch');draw();confetti()},1500)}
@@ -236,7 +250,7 @@ $('reset').onclick=()=>{if(!arm){$('reset').textContent='정말 지울까요?';a
 
 /* ---------- editing works on a copy, so 취소 undoes everything ---------- */
 function rows(){$('rows').innerHTML=draft.steps.map((s,i)=>`<div class="row" data-i="${i}"><button data-a="pick" aria-label="그림 바꾸기" aria-expanded="${picking===i}">${img(s.icon)}</button><input class="nm" id="nm-${i}" maxlength="10" aria-label="할 일 이름" placeholder="할 일 이름" value="${esc(s.name)}"><button data-a="up" aria-label="위로" ${i?'':'disabled'}>▲</button><button data-a="down" aria-label="아래로" ${i<draft.steps.length-1?'':'disabled'}>▼</button><button data-a="del">빼기</button>${picking===i?`<div class="pick">${Object.keys(PICS).map(k=>`<button data-k="${k}" aria-label="${PICS[k]}" aria-pressed="${k===s.icon}">${img(k)}</button>`).join('')}</div>`:''}</div>`).join('');$('add').disabled=draft.steps.length>=MAX;$('add').textContent=draft.steps.length>=MAX?'8개까지 넣어요':'할 일 추가'}
-function open(d){draft=d||structuredClone(plan);picking=-1;$('mk-'+(draft.mark==='v'?'v':'o')).checked=true;$('f-sound').checked=draft.sound;$('f-name').value=draft.kidName??=names[(kid||1)-1];rows();if(!$('dlg').open)$('dlg').showModal()}
+function open(d){draft=d||structuredClone(plan);picking=-1;$('mk-'+(draft.mark==='v'?'v':'o')).checked=true;$('f-sound').checked=draft.sound;$('f-name').value=draft.kidName??=names[kid-1];rows();if(!$('dlg').open)$('dlg').showModal()}
 $('edit').onclick=()=>open();
 $('rows').oninput=e=>draft.steps[e.target.closest('.row').dataset.i].name=e.target.value;
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i,S=draft.steps,a=b.dataset.a;
@@ -244,39 +258,31 @@ $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
 $('mk-o').onchange=$('mk-v').onchange=e=>draft.mark=e.target.value;$('f-sound').onchange=e=>draft.sound=e.target.checked;
 $('add').onclick=()=>{draft.steps.push({id:'s'+Date.now().toString(36),icon:'book',name:''});rows();$('nm-'+(draft.steps.length-1)).focus()};
 $('f-name').oninput=e=>draft.kidName=e.target.value;$('base').onclick=()=>open({...base(),kidName:draft.kidName});$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=()=>draft=null;
-$('save').onclick=()=>{const nm=draft.kidName.trim();if(nm&&kid&&nm!==names[kid-1]){names[kid-1]=nm;keepNames();if(db)write('routine/egg-kid-'+kid,{name:nm})}
+$('save').onclick=()=>{const nm=draft.kidName.trim();if(nm!==names[kid-1]){names[kid-1]=nm;keepNames();if(db)write('routine/egg-kid-'+kid,{name:nm})}
   plan={mark:draft.mark,sound:draft.sound,steps:draft.steps.filter(s=>s.name.trim()).slice(0,MAX).map(s=>({id:s.id,icon:s.icon,name:s.name.trim()}))};
   if(log[today]){log[today].full=full();push('log')}push('plan');$('dlg').close();draw()};
 draw();matchMedia('(orientation:portrait)').onchange=draw;
 setInterval(()=>{const d=ymd(new Date());if(d!==today){today=d;egg.classList.remove('open','hatch');draw()}},5000);
 
-/* ---------- whose tablet this is ---------- */
 const keepNames=()=>{try{localStorage.setItem(NAMES,JSON.stringify(names))}catch{}};
-function askKid(){$('kids').innerHTML=[1,2].map(w=>`<button data-w="${w}"><svg viewBox="0 0 300 390" aria-hidden="true">${paint(pick(today,w),'w'+w)}</svg>${esc(names[w-1])}</button>`).join('');if(!$('whoDlg').open)$('whoDlg').showModal()}
-$('whoDlg').oncancel=e=>{if(!kid)e.preventDefault()};
-$('kids').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('whoDlg').close();const w=+b.dataset.w;if(w===kid)return;
-  kid=w;try{localStorage.setItem(KID,w)}catch{}
-  clearTimeout(hatchT);egg.classList.remove('open','hatch','shake','hop');lastTap={};disarm();load();draw();watch()};
-$('swap').onclick=()=>{$('dlg').close();askKid()};
-if(!kid)askKid();
+$('again').onclick=()=>{$('dlg').close();redraw(today);push('log');draw();play(egg.classList.contains('open')?'hop':'shake')};
 
-/* ---------- each child's list and record, kept for every device signed in to this account ---------- */
+/* ---------- as a Claude artifact only: list and record kept for every device signed in to this account ---------- */
 function watch(){
-  unsub.forEach(f=>{try{f?.()}catch{}});unsub=[];ready={};const g=++gen;if(!db||!kid)return;
-  for(const k of ['plan','log'])unsub.push(db.doc(DOC(k)).onSnapshot(async s=>{
-    if(g!==gen||s.metadata?.fromCache)return;const first=!ready[k];ready[k]=true;if(queue[DOC(k)]?.busy)return;
+  for(const k of ['plan','log'])db.doc(DOC(k)).onSnapshot(async s=>{
+    if(s.metadata?.fromCache)return;const first=!ready[k];ready[k]=true;if(queue[DOC(k)]?.busy)return;
     if(!s.exists){
       if(first&&k==='log'&&Object.keys(log).length)push(k);
-      if(first&&k==='plan'&&kid===2)try{const o=await db.doc('routine/egg-plan').get();if(g===gen&&o.exists&&Array.isArray(o.data().steps)&&!queue[DOC(k)]){plan=structuredClone(o.data());local();draw()}}catch{} // start from the first child's list
+      if(first&&k==='plan'&&kid===2)try{const o=await db.doc('routine/egg-plan').get();if(o.exists&&Array.isArray(o.data().steps)&&!queue[DOC(k)]){plan=structuredClone(o.data());local();draw()}}catch{} // start from the first child's list
       return}
     const v=structuredClone(s.data());
     if(k==='plan'){if(Array.isArray(v.steps))plan=v}
-    else{const mine=first?log:{};log=v.days||{};let extra=false;for(const d in mine){const a=mine[d].done||[],b=log[d]?.done||[];if(a.some(x=>!b.includes(x))){log[d]={done:[...new Set([...b,...a])],full:!!(log[d]?.full||mine[d].full)};extra=true}}if(log[today])log[today].full=full();if(extra)push(k)}
-    local();draw()},()=>g===gen&&say('지금은 이 기기에만 저장돼요.')));
+    else{const mine=first?log:{};log=v.days||{};let extra=!!eggs[today]&&!v.eggs?.[today];eggs={...eggs,...v.eggs};if(v.seen)seen=v.seen;for(const d in mine){const a=mine[d].done||[],b=log[d]?.done||[];if(a.some(x=>!b.includes(x))){log[d]={done:[...new Set([...b,...a])],full:!!(log[d]?.full||mine[d].full)};extra=true}}if(log[today])log[today].full=full();if(extra)push(k)}
+    local();draw()},()=>say('지금은 이 기기에만 저장돼요.'));
 }
 (async()=>{try{db=await window.claude?.use?.('db')}catch{}
   if(!db)return window.claude&&say('기록은 이 기기에만 저장돼요.'); // on GitHub Pages there is no shared store: localStorage is the record
-  for(const w of [1,2])db.doc('routine/egg-kid-'+w).onSnapshot(s=>{const n=s.exists&&s.data().name;if(!n||n===names[w-1])return;names[w-1]=String(n);keepNames();draw();if($('whoDlg').open)askKid()},()=>{});
+  db.doc('routine/egg-kid-'+kid).onSnapshot(s=>{const n=s.exists&&s.data().name;if(!n||n===names[kid-1])return;names[kid-1]=String(n);keepNames();draw()},()=>{});
   watch();
 })();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({draft}));const back=d=>{if(d?.draft)open(d.draft)};if(hot?.ready)hot.ready(back);else back(hot?.data);

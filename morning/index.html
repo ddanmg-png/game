@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>아침 루틴</title>
-<meta name="claude:search" content="태블릿에서 쓰는 어린이 아침 루틴 화면. 가운데 큰 알이 있고 양쪽에 그림 카드가 네 장씩 있다. 할 일을 마치고 카드를 누르면 동그라미가 그려지고 알이 흔들리며 금이 간다. 다 하면 알이 깨지고 공룡, 사자, 자동차 같은 친구가 나온다. 친구가 텐텐, 젤리, 사탕, 초콜릿 같은 간식을 가져오는 날도 있다. 알의 무늬와 친구는 날마다 무작위로 뽑히고, 모두 한 번씩 나온 뒤에 다시 섞인다. Kids morning routine chart, visual schedule, egg hatching reward.">
+<meta name="claude:search" content="태블릿에서 쓰는 어린이 아침 루틴 화면. 가운데 큰 알이 있고 양쪽에 그림 카드가 네 장씩 있다. 할 일을 마치고 카드를 누르면 동그라미가 그려지고 알이 흔들리며 금이 간다. 다 하면 알이 깨지고 공룡, 사자, 자동차 같은 친구가 나온다. 친구가 텐텐, 젤리, 사탕, 초콜릿 같은 간식을 가져오는 날도 있다. 카드 그림의 주인공은 남자, 여자, 토끼, 곰, 호랑이, 로봇 중에서 고른다. 알의 무늬와 친구는 날마다 무작위로 뽑히고, 모두 한 번씩 나온 뒤에 다시 섞인다. Kids morning routine chart, visual schedule, egg hatching reward.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8fd3f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,6 +47,7 @@ h1{font-size:28px;line-height:1.05}
 .card{position:relative;display:block;width:100%;padding:0;background:var(--peach);border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #4a2a1240;transition:transform .15s}
 .card:active{transform:scale(.95)}
 .card img{display:block;width:100%;aspect-ratio:1/1.22;object-fit:cover;object-position:50% 60%;border-bottom:3px solid var(--ink);pointer-events:none}
+.card img.up{object-position:50% 25%}
 .card span{display:block;padding:5px 2px 6px;font-size:clamp(15px,calc(var(--w)*.165),27px);line-height:1.15;word-break:keep-all}
 .card svg{position:absolute;left:4%;top:3%;width:92%;pointer-events:none}
 .card svg path{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300}
@@ -74,20 +75,23 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px}
 .row button:disabled{opacity:.35}
 .row img,.pick img{display:block;width:46px;height:52px;object-fit:cover;margin:auto;border-radius:8px}
 .pick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.pick [aria-pressed=true]{background:#ffd23f}
+#chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}#chars button{background:var(--peach);border:3px solid transparent;border-radius:16px;padding:6px 2px;font-size:17px}#chars [aria-pressed=true]{background:#ffd23f;border-color:var(--ink)}#chars img{display:block;width:min(72px,90%);aspect-ratio:1;object-fit:cover;object-position:50% 8%;margin:0 auto 4px;border-radius:12px}
 .end{display:flex;flex-wrap:wrap;gap:10px;margin:18px -22px -22px;padding:12px 22px 18px;position:sticky;bottom:-22px;background:var(--paper)}
 .end button{border-radius:16px;padding:0 18px;background:var(--peach)}
 .end .save{background:var(--red);color:#fff}
+@media(max-width:560px){#chars{grid-template-columns:repeat(3,minmax(0,1fr))}.row{grid-template-columns:56px repeat(3,minmax(0,1fr))}.row .nm{grid-column:2/-1}.row [data-a=up]{grid-column:2}}
 @media(orientation:portrait){#cards li{--w:min(21cqw,17cqh)}#egg{width:64cqw;height:46cqh}.treat{transform:translate(304px,150px) scale(0)}.open .treat{transform:translate(304px,150px) scale(1.15)}#say{order:9;flex:1 0 100%}#edit{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app">
 <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#b9e2a0" d="M0 110C200 20 380 60 600 110S980 40 1200 90V400H0z"/><path fill="#9bd487" d="M0 190C260 110 500 180 720 180S1060 130 1200 170V400H0z"/><path fill="#7cc36a" d="M0 290C300 240 700 300 1200 260V400H0z"/></svg>
-<header><h1 id="who">아침 루틴</h1><h2 id="say" aria-live="polite"></h2><button class="pill" id="edit">할 일 바꾸기</button></header>
+<header><h1 id="who">아침 루틴</h1><h2 id="say" aria-live="polite"></h2><button class="pill" id="edit">설정</button></header>
 <main id="stage"><button id="egg" aria-label="오늘의 알"></button><ul id="cards"></ul></main>
 <footer><div id="days"></div><button class="pill" id="reset">오늘 처음부터</button><claude-share></claude-share><span id="sync"></span></footer>
 </div>
-<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">할 일 바꾸기</h2>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">설정</h2>
  <div class="f"><label>이름 <input class="nm" id="f-name" maxlength="6" placeholder="안 써도 돼요" style="width:9em"></label><button class="pill" id="again" style="background:var(--peach)">오늘 알 다시 뽑기</button></div>
+ <div id="chars" role="group" aria-label="캐릭터"></div>
  <div class="f">완료 표시 <label><input type="radio" name="mk" id="mk-o" value="o"> 동그라미</label><label><input type="radio" name="mk" id="mk-v" value="v"> 체크</label><label><input type="checkbox" id="f-sound"> 소리 내기</label></div>
  <div id="rows"></div>
  <div class="end"><button id="add">할 일 추가</button><button id="base">처음 목록으로</button><button id="cancel" style="margin-left:auto">취소</button><button class="save" id="save">저장</button></div>
@@ -96,7 +100,9 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px}
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PICS={bed:'이불 정리',hug:'안아주기',eat:'아침 식사',tidy:'식사 정리',brush:'양치, 세수',dress:'옷 입기',toilet:'용변 보기',vitamin:'영양제',book:'책 읽기'},MAX=8;
-const img=k=>`<img src="img/${k in PICS?k:'bed'}.webp" alt="" draggable="false">`;
+// the boy's pictures sit in img/, every other character has a folder with the same file names; only the boy has a 책 읽기 picture
+const CHARS={boy:'남자',girl:'여자',rabbit:'토끼',bear:'곰',tiger:'호랑이',robot:'로봇'};
+const img=(k,c=(draft||plan).char)=>{const other=c in CHARS&&c!=='boy'&&k!=='book';return `<img ${other?'class="up" ':''}src="img/${other?c+'/':''}${k in PICS?k:'bed'}.webp" alt="" draggable="false">`};
 
 /* ---------- egg: pattern, colours and friend all come from the date ---------- */
 const EGG='M150 22C232 22 282 150 282 232C282 322 224 368 150 368C76 368 18 322 18 232C18 150 68 22 150 22z';
@@ -180,7 +186,7 @@ function eggSvg(e,t){return `<svg viewBox="0 0 300 400" aria-hidden="true"><defs
 function fit(vehicle,room){const g=$('pal'),b=g.getBBox();if(!b.width)return;const bottom=vehicle?294:326,k=Math.min((room?262:300)/(b.width+6),(bottom-2)/(b.height+6));g.setAttribute('transform',`translate(${(room?136:150)-k*(b.x+b.width/2)} ${bottom-k*(b.y+b.height+3)}) scale(${k})`)}
 
 /* ---------- state ---------- */
-const base=()=>({mark:'o',sound:true,steps:['bed','hug','eat','tidy','brush','dress','toilet','vitamin'].map(k=>({id:k,icon:k,name:PICS[k]}))});
+const base=()=>({char:'boy',mark:'o',sound:true,steps:['bed','hug','eat','tidy','brush','dress','toilet','vitamin'].map(k=>({id:k,icon:k,name:PICS[k]}))});
 // The page once asked which of two children a tablet belonged to. It no longer does, but a tablet that
 // answered "2" keeps its record under the "-2" keys, so that answer is still read. Everyone else is 1.
 const sfx=()=>kid===2?'-2':'',KEY=()=>'egg-routine-v1'+sfx(),DOC=k=>'routine/egg-'+k+sfx(),KID='egg-routine-kid',NAMES='egg-routine-names';
@@ -263,17 +269,19 @@ const disarm=()=>{clearTimeout(arm);arm=0;$('reset').textContent='오늘 처음�
 $('reset').onclick=()=>{if(!arm){$('reset').textContent='정말 지울까요?';arm=setTimeout(disarm,4000);return}disarm();delete log[today];lastTap={};push('log');draw()};
 
 /* ---------- editing works on a copy, so 취소 undoes everything ---------- */
-function rows(){$('rows').innerHTML=draft.steps.map((s,i)=>`<div class="row" data-i="${i}"><button data-a="pick" aria-label="그림 바꾸기" aria-expanded="${picking===i}">${img(s.icon)}</button><input class="nm" id="nm-${i}" maxlength="10" aria-label="할 일 이름" placeholder="할 일 이름" value="${esc(s.name)}"><button data-a="up" aria-label="위로" ${i?'':'disabled'}>▲</button><button data-a="down" aria-label="아래로" ${i<draft.steps.length-1?'':'disabled'}>▼</button><button data-a="del">빼기</button>${picking===i?`<div class="pick">${Object.keys(PICS).map(k=>`<button data-k="${k}" aria-label="${PICS[k]}" aria-pressed="${k===s.icon}">${img(k)}</button>`).join('')}</div>`:''}</div>`).join('');$('add').disabled=draft.steps.length>=MAX;$('add').textContent=draft.steps.length>=MAX?'8개까지 넣어요':'할 일 추가'}
+function rows(){const now=draft.char in CHARS?draft.char:'boy';$('chars').innerHTML=Object.keys(CHARS).map(c=>`<button data-c="${c}" aria-pressed="${c===now}">${img('dress',c)}${CHARS[c]}</button>`).join('');
+  $('rows').innerHTML=draft.steps.map((s,i)=>`<div class="row" data-i="${i}"><button data-a="pick" aria-label="그림 바꾸기" aria-expanded="${picking===i}">${img(s.icon)}</button><input class="nm" id="nm-${i}" maxlength="10" aria-label="할 일 이름" placeholder="할 일 이름" value="${esc(s.name)}"><button data-a="up" aria-label="위로" ${i?'':'disabled'}>▲</button><button data-a="down" aria-label="아래로" ${i<draft.steps.length-1?'':'disabled'}>▼</button><button data-a="del">빼기</button>${picking===i?`<div class="pick">${Object.keys(PICS).filter(k=>k!=='book'||now==='boy'||s.icon==='book').map(k=>`<button data-k="${k}" aria-label="${PICS[k]}" aria-pressed="${k===s.icon}">${img(k)}</button>`).join('')}</div>`:''}</div>`).join('');$('add').disabled=draft.steps.length>=MAX;$('add').textContent=draft.steps.length>=MAX?'8개까지 넣어요':'할 일 추가'}
 function open(d){draft=d||structuredClone(plan);picking=-1;$('mk-'+(draft.mark==='v'?'v':'o')).checked=true;$('f-sound').checked=draft.sound;$('f-name').value=draft.kidName??=names[kid-1];rows();if(!$('dlg').open)$('dlg').showModal()}
 $('edit').onclick=()=>open();
 $('rows').oninput=e=>draft.steps[e.target.closest('.row').dataset.i].name=e.target.value;
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i,S=draft.steps,a=b.dataset.a;
   if(b.dataset.k){if(!S[i].name.trim()||S[i].name===PICS[S[i].icon])S[i].name=PICS[b.dataset.k];S[i].icon=b.dataset.k;picking=-1}else if(a==='pick')picking=picking===i?-1:i;else{picking=-1;if(a==='del')S.splice(i,1);else{const j=a==='up'?i-1:i+1;[S[i],S[j]]=[S[j],S[i]]}}rows()};
+$('chars').onclick=e=>{const b=e.target.closest('button');if(b){draft.char=b.dataset.c;rows();$('chars').querySelector('[aria-pressed=true]').focus()}};
 $('mk-o').onchange=$('mk-v').onchange=e=>draft.mark=e.target.value;$('f-sound').onchange=e=>draft.sound=e.target.checked;
-$('add').onclick=()=>{draft.steps.push({id:'s'+Date.now().toString(36),icon:'book',name:''});rows();$('nm-'+(draft.steps.length-1)).focus()};
-$('f-name').oninput=e=>draft.kidName=e.target.value;$('base').onclick=()=>open({...base(),kidName:draft.kidName});$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=()=>draft=null;
+$('add').onclick=()=>{draft.steps.push({id:'s'+Date.now().toString(36),icon:Object.keys(PICS).find(k=>!draft.steps.some(s=>s.icon===k)&&(k!=='book'||(draft.char||'boy')==='boy'))||'bed',name:''});rows();$('nm-'+(draft.steps.length-1)).focus()};
+$('f-name').oninput=e=>draft.kidName=e.target.value;$('base').onclick=()=>open({...base(),char:draft.char,kidName:draft.kidName});$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=()=>draft=null;
 $('save').onclick=()=>{const nm=draft.kidName.trim();if(nm!==names[kid-1]){names[kid-1]=nm;keepNames();if(db)write('routine/egg-kid-'+kid,{name:nm})}
-  plan={mark:draft.mark,sound:draft.sound,steps:draft.steps.filter(s=>s.name.trim()).slice(0,MAX).map(s=>({id:s.id,icon:s.icon,name:s.name.trim()}))};
+  plan={char:draft.char||'boy',mark:draft.mark,sound:draft.sound,steps:draft.steps.filter(s=>s.name.trim()).slice(0,MAX).map(s=>({id:s.id,icon:s.icon,name:s.name.trim()}))};
   if(log[today]){log[today].full=full();push('log')}push('plan');$('dlg').close();draw()};
 for(const n of ['tenten','candy'])new Image().src=`img/treat-${n}.webp`; // ready before the egg opens
 draw();matchMedia('(orientation:portrait)').onchange=draw;

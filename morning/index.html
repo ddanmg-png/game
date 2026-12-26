@@ -39,7 +39,7 @@ h1{font-size:28px;line-height:1.05}
 .open .top{transform:translate(60px,-230px) rotate(38deg);opacity:0}
 .pal{transform-origin:150px 300px;transform:translateY(120px) scale(.2);opacity:0;transition:transform .8s .15s cubic-bezier(.3,1.7,.5,1),opacity .1s .15s}
 .open .pal{transform:none;opacity:1}
-.treat{transform:translate(252px,150px) scale(0);transition:transform .6s .75s cubic-bezier(.3,1.7,.5,1)}.open .treat{transform:translate(252px,150px)}
+.treat{transform:translate(246px,150px) scale(0);transition:transform .6s .75s cubic-bezier(.3,1.7,.5,1)}.open .treat{transform:translate(246px,150px)}
 .rays{opacity:0;transform-origin:150px 150px}.open .rays{opacity:1;animation:sp 30s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #cards{list-style:none;margin:0;padding:0}
@@ -150,10 +150,12 @@ const PAL=[ // 200x200 friends
 ['버스가',`<path fill="#ffc32e" d="M6 60C6 46 14 40 26 40H172C186 40 194 48 194 62V160H6z"/><g fill="#d9f1fb"><path d="M16 56H48V96H16zM58 56H88V96H58zM98 56H128V96H98z"/><path d="M142 56H182V150H142zM162 56V150"/></g><path fill="#e2362a" stroke="none" d="M9 108H139V120H9z"/><circle cx="16" cy="136" r="7" fill="#fff"/>${eyes(73,76,8,4)}${smile(73,85,7)}${eyes(113,76,8,4)}${smile(113,85,7)}${wheel(46,164,22)}${wheel(120,164,22)}`,1],
 ['배가',`<path d="M100 8V112"/><path fill="#ff6f61" d="M108 12L176 100H108z"/><path fill="#ffe45c" d="M92 30L36 100H92z"/><path fill="#e2362a" d="M100-8L128 4 100 16z"/><path fill="#fff" d="M8 116H192C190 152 170 180 146 180H54C30 180 10 152 8 116z"/><path fill="#3f8fe8" stroke="none" d="M14 142H186C178 164 162 177 146 177H54C38 177 22 164 14 142z"/><path d="M8 116H192C190 152 170 180 146 180H54C30 180 10 152 8 116z"/>${eyes(100,132,18,5)}${smile(100,146,12)}`,1],
 ['개구리가',`${body('#6cc24a','#e9f7c8')}<circle cx="66" cy="32" r="21" fill="#6cc24a"/><circle cx="134" cy="32" r="21" fill="#6cc24a"/><path fill="#6cc24a" d="M100 30C146 30 160 54 158 74 156 100 130 110 100 110S44 100 42 74C40 54 54 30 100 30z"/><path fill="#6cc24a" stroke="none" d="M50 40H150V60H50z"/><circle cx="66" cy="32" r="13" fill="#fff" stroke-width="4"/><circle cx="134" cy="32" r="13" fill="#fff" stroke-width="4"/><g fill="#4a2a12" stroke="none"><circle cx="68" cy="33" r="7"/><circle cx="132" cy="33" r="7"/></g>${cheeks(100,80,42)}<path fill="none" d="M64 74Q100 108 136 74"/>`]];
-const TREATS=[ // name, drawing centred on 0,0 in about 80x80
-['텐텐을',`<path fill="#fff" d="M-31-16L-45-27-43 0-45 27-31 16zM31-16L45-27 43 0 45 27 31 16z"/><rect x="-32" y="-25" width="64" height="50" rx="9" fill="#ff7fa3"/><path d="M-28-14H28M-28 14H28" stroke="#fff" stroke-width="4"/><text y="8" text-anchor="middle" font-family="Jua,sans-serif" font-size="23" fill="#fff" stroke="none">텐텐</text>`],
+// a square cut-out photo in img/, a little larger than the plate so that it pops out of it
+const photo=n=>`<image href="img/treat-${n}.webp" x="-59" y="-59" width="118" height="118"/>`;
+const TREATS=[ // name, then photo('file') or a drawing centred on 0,0 in about 80x80
+['텐텐을',photo('tenten')],
 ['젤리를',`<g transform="translate(-15 -5) rotate(-10)"><path fill="#ff6f61" d="M-16-24a7 7 0 1 1 10-6h12a7 7 0 1 1 10 6c3 8 0 13-3 16 10 0 12 11 3 12 2 6 2 9 0 12 5 9-10 14-14 6h-4c-4 8-19 3-14-6-2-3-2-6 0-12-9-1-7-12 3-12-3-3-6-8-3-16z"/><path d="M-6-15v1M6-15v1" stroke-width="5"/><path d="M-4-7q4 4 8 0" fill="none"/></g><g transform="translate(19 10) scale(.86) rotate(12)"><path fill="#7ccf5c" d="M-16-24a7 7 0 1 1 10-6h12a7 7 0 1 1 10 6c3 8 0 13-3 16 10 0 12 11 3 12 2 6 2 9 0 12 5 9-10 14-14 6h-4c-4 8-19 3-14-6-2-3-2-6 0-12-9-1-7-12 3-12-3-3-6-8-3-16z"/><path d="M-6-15v1M6-15v1" stroke-width="5"/><path d="M-4-7q4 4 8 0" fill="none"/></g>`],
-['사탕을',`<g transform="rotate(-24)"><path fill="#4fc3e8" d="M-24-8L-46-22-41 0-46 22-24 8zM24-8L46-22 41 0 46 22 24 8z"/><circle r="27" fill="#ffd23f"/><path fill="#ff6f61" stroke="none" d="M0 0C-4-14 4-22 14-20 22-14 24-6 23 4 14-6 6-6 0 0zM0 0C14 4 16 14 9 22-2 25-9 22-16 16-4 14 0 8 0 0zM0 0C-10 9-19 6-23-2-22-13-17-18-8-22-12-10-8-4 0 0z"/><circle r="27" fill="none"/></g>`],
+['사탕을',photo('candy')],
 ['초콜릿을',`<g transform="rotate(12)"><path fill="#7a4526" d="M-27-40H27V14H-27z"/><path d="M-27-22H27M-27-4H27M-9-40V14M9-40V14" stroke-width="3"/><path fill="#e2362a" d="M-31 2L-20-5-10 3 0-5 10 3 20-5 31 2V40H-31z"/><path fill="#ffd23f" stroke="none" d="M-28 16H28V28H-28z"/></g>`]];
 const TREAT0=Math.round(Date.UTC(2026,11,26)/864e5);
 // In every 5 days, 3 days bring a treat, all different. Worked out from the date alone, so every device shows the same one.
@@ -273,6 +275,7 @@ $('f-name').oninput=e=>draft.kidName=e.target.value;$('base').onclick=()=>open({
 $('save').onclick=()=>{const nm=draft.kidName.trim();if(nm!==names[kid-1]){names[kid-1]=nm;keepNames();if(db)write('routine/egg-kid-'+kid,{name:nm})}
   plan={mark:draft.mark,sound:draft.sound,steps:draft.steps.filter(s=>s.name.trim()).slice(0,MAX).map(s=>({id:s.id,icon:s.icon,name:s.name.trim()}))};
   if(log[today]){log[today].full=full();push('log')}push('plan');$('dlg').close();draw()};
+for(const n of ['tenten','candy'])new Image().src=`img/treat-${n}.webp`; // ready before the egg opens
 draw();matchMedia('(orientation:portrait)').onchange=draw;
 setInterval(()=>{const d=ymd(new Date());if(d!==today){today=d;egg.classList.remove('open','hatch');draw()}},5000);
 

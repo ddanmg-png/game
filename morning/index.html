@@ -47,7 +47,7 @@ h1{font-size:28px;line-height:1.05}
 .card{position:relative;display:block;width:100%;padding:0;background:var(--peach);border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #4a2a1240;transition:transform .15s}
 .card:active{transform:scale(.95)}
 .card img{display:block;width:100%;aspect-ratio:1/1.22;object-fit:cover;object-position:50% 60%;border-bottom:3px solid var(--ink);pointer-events:none}
-.card img.up{object-position:50% 25%}
+.card img.up{object-position:50% 25%}.card img.up[src*=eat]{object-position:50% 85%}.card img.up[src*=dress]{object-position:50% 70%}
 .card span{display:block;padding:5px 2px 6px;font-size:clamp(15px,calc(var(--w)*.165),27px);line-height:1.15;word-break:keep-all}
 .card svg{position:absolute;left:4%;top:3%;width:92%;pointer-events:none}
 .card svg path{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300}
@@ -95,7 +95,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const PICS={bed:'이불 정리',hug:'안아주기',eat:'아침 식사',tidy:'식사 정리',brush:'양치, 세수',dress:'옷 입기',toilet:'용변 보기',vitamin:'영양제'};
 // the boy's pictures sit in img/, every other character has a folder with the same file names; only the boy has a 책 읽기 picture
 const CHARS={boy:'남자',girl:'여자',rabbit:'토끼',bear:'곰',tiger:'호랑이',robot:'로봇'};
-const img=(k,c=(draft||plan).char)=>{const other=c in CHARS&&c!=='boy';return `<img ${other?'class="up" ':''}src="img/${other?c+'/':''}${k in PICS?k:'bed'}.webp" alt="" draggable="false">`};
+const img=(k,c=(draft||plan).char)=>{const other=c in CHARS&&c!=='boy';return `<img ${other?'class="up" ':''}src="img/${other?c+'/':''}${k in PICS?k:'bed'}.webp${other?'?2':''}" alt="" draggable="false">`};
 
 /* ---------- egg: pattern, colours and friend all come from the date ---------- */
 const EGG='M150 22C232 22 282 150 282 232C282 322 224 368 150 368C76 368 18 322 18 232C18 150 68 22 150 22z';

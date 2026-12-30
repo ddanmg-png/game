@@ -70,6 +70,7 @@ input{font:17px "IBM Plex Sans KR",sans-serif;color:inherit;accent-color:var(--r
 input[type=checkbox],input[type=radio]{width:26px;height:26px}
 .nm{background:#fff;border:2px solid #cdb79c;border-radius:12px;min-height:48px;padding:0 10px;width:100%}
 #chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}#chars button{background:var(--peach);border:3px solid transparent;border-radius:16px;padding:6px 2px;font-size:17px}#chars [aria-pressed=true]{background:#ffd23f;border-color:var(--ink)}#chars img{display:block;width:min(72px,90%);aspect-ratio:1;object-fit:cover;object-position:50% 8%;margin:0 auto 4px;border-radius:12px}
+#kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px;max-width:440px}#kinds button{background:var(--peach);border:3px solid transparent;border-radius:16px;padding:6px 2px;font-size:17px;opacity:.5}#kinds svg{display:block;width:min(64px,90%);margin:0 auto 2px}#kinds [aria-pressed=true]{background:#ffd23f;border-color:var(--ink);opacity:1}
 #times{display:flex;flex-wrap:wrap;gap:8px}#times button{min-width:58px;border-radius:14px;padding:0 10px;font-size:18px;background:var(--peach);border:3px solid transparent}#times [aria-pressed=true]{background:#ffd23f;border-color:var(--ink)}#tnote{font-size:16px;margin:10px 0 0}
 .end{display:flex;flex-wrap:wrap;gap:10px;margin:18px -22px -22px;padding:12px 22px 18px;position:sticky;bottom:-22px;background:var(--paper)}
 .end button{border-radius:16px;padding:0 18px;background:var(--peach)}
@@ -89,6 +90,7 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px}
  <div id="chars" role="group" aria-label="캐릭터"></div>
  <div class="f">완료 표시 <label><input type="radio" name="mk" id="mk-o" value="o"> 동그라미</label><label><input type="radio" name="mk" id="mk-v" value="v"> 체크</label><label><input type="checkbox" id="f-sound"> 소리 내기</label></div>
  <div class="f">간식 <label><input type="radio" name="tw" id="tw-0"> 주말 제외</label><label><input type="radio" name="tw" id="tw-1"> 주말 포함</label></div>
+ <div id="kinds" role="group" aria-label="나올 간식 고르기"></div>
  <div id="times" role="group" aria-label="일주일에 간식이 나오는 횟수"></div>
  <p id="tnote"></p>
  <div class="end"><button id="cancel" style="margin-left:auto">취소</button><button class="save" id="save">저장</button></div>
@@ -165,17 +167,17 @@ const TREATS=[ // name, then photo('file') or a drawing centred on 0,0 in about 
 ['사탕을',photo('candyset')],
 ['초콜릿을',`<g transform="rotate(12)"><path fill="#7a4526" d="M-27-40H27V14H-27z"/><path d="M-27-22H27M-27-4H27M-9-40V14M9-40V14" stroke-width="3"/><path fill="#e2362a" d="M-31 2L-20-5-10 3 0-5 10 3 20-5 31 2V40H-31z"/><path fill="#ffd23f" stroke="none" d="M-28 16H28V28H-28z"/></g>`]];
 const TREAT0=Math.round(Date.UTC(2026,11,28)/864e5); // a Monday
-// How often treats come is set per tablet: n days a week, with or without the weekend. Which days and which treat follow from the
+// Treats are set per tablet: which kinds may come, and n days a week with or without the weekend. Which days and which treat follow from the
 // week and that setting alone, so two tablets set the same way show the same one. 3 weekdays = Mon, Fri and one between; any other
 // count takes a random set with as few days in a row as possible.
-const treatSet=t=>{const all=!!t?.all;return{all,n:Math.min(all?7:5,Math.max(1,Math.round(t?.n)||3))}};
+const treatSet=t=>{const all=!!t?.all,k=TREATS.map((_,i)=>i).filter(i=>t?.kinds?.includes?.(i));return{all,kinds:k.length?k:TREATS.map((_,i)=>i),n:Math.min(all?7:5,Math.max(1,Math.round(t?.n)||3))}};
 function treatDays({all,n}){if(!all&&n===3)return[[0,1,4],[0,2,4],[0,3,4]];
   const m=all?7:5,sets=[...Array(1<<m).keys()].map(b=>[...Array(m).keys()].filter(d=>b>>d&1)).filter(a=>a.length===n),runs=a=>a.filter(d=>a.includes(d+1)).length,min=Math.min(...sets.map(runs));return sets.filter(a=>runs(a)===min)}
 function treat(k,set){if(k==='2026-12-29')set=null; // promised for this one day on every tablet, whatever its setting: the default gives one
   const [y,m,d]=k.split('-').map(Number),n=Math.round(Date.UTC(y,m-1,d)/864e5)-TREAT0,b=Math.floor(n/7);if(n<0)return null;
   let h=Math.imul(b+3,0x9E3779B1);const rnd=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const mix=a=>{for(let i=a.length-1;i;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const sets=treatDays(treatSet(set)),days=sets[Math.floor(rnd()*sets.length)],kinds=mix([0,1,2,3]),i=days.indexOf(n-b*7);return i<0?null:TREATS[kinds[i%4]]}
+  const T=treatSet(set),sets=treatDays(T),days=sets[Math.floor(rnd()*sets.length)],kinds=mix([0,1,2,3]).filter(x=>T.kinds.includes(x)),i=days.indexOf(n-b*7);return i<0?null:TREATS[kinds[i%kinds.length]]}
 const pal=(i,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 200 200" overflow="visible"><g ${K} fill="none">${PAL[i][1]}</g></svg>`;
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 // days recorded before eggs were drawn at random had this fixed rotation (of the 24 friends there were then); it still shows what hatched on them
@@ -281,10 +283,12 @@ $('reset').onclick=()=>{if(!arm){$('reset').textContent='정말 지울까요?';a
 function chars(){const now=draft.char in CHARS?draft.char:'boy';$('chars').innerHTML=Object.keys(CHARS).map(c=>`<button data-c="${c}" aria-pressed="${c===now}">${img('dress',c)}${CHARS[c]}</button>`).join('');}
 function treats(){const t=draft.treat=treatSet(draft.treat),m=t.all?7:5;$('tw-'+(t.all?1:0)).checked=true;
   $('times').innerHTML=[...Array(m).keys()].map(i=>`<button data-n="${i+1}" aria-pressed="${i+1===t.n}">${i+1}회</button>`).join('');
+  $('kinds').innerHTML=TREATS.map(([w,art],i)=>`<button data-i="${i}" aria-pressed="${t.kinds.includes(i)}"><svg viewBox="-60 -60 120 120" aria-hidden="true"><g ${K} style="stroke-width:4">${art}</g></svg>${w.slice(0,-1)}</button>`).join('');
   $('tnote').textContent=`${t.all?'월~일 7일':'월~금 5일'} 중 ${t.n}회 나와요. 두 패드를 똑같이 맞추면 같은 날 같은 간식이 나와요.`}
 function open(d){draft=d||structuredClone(plan);$('mk-'+(draft.mark==='v'?'v':'o')).checked=true;$('f-sound').checked=draft.sound;$('f-name').value=draft.kidName??=names[kid-1];chars();treats();if(!$('dlg').open){$('dlg').showModal();$('dh').focus()}} // not the name field: that would bring up the keyboard
 $('edit').onclick=()=>open();
 for(const i of [0,1])$('tw-'+i).onchange=()=>{draft.treat.all=!!i;treats()};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=draft.treat.kinds,left=k.includes(i)?k.filter(x=>x!==i):[...k,i];if(!left.length)return $('tnote').textContent='간식은 하나 이상 골라야 해요.';draft.treat.kinds=left;treats();$('kinds').children[i].focus()};
 $('times').onclick=e=>{const b=e.target.closest('button');if(b){draft.treat.n=+b.dataset.n;treats();$('times').querySelector('[aria-pressed=true]').focus()}};
 $('chars').onclick=e=>{const b=e.target.closest('button');if(b){draft.char=b.dataset.c;chars();$('chars').querySelector('[aria-pressed=true]').focus()}};
 $('mk-o').onchange=$('mk-v').onchange=e=>draft.mark=e.target.value;$('f-sound').onchange=e=>draft.sound=e.target.checked;

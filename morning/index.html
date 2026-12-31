@@ -59,7 +59,7 @@ footer{min-height:84px}
 #days div{display:grid;justify-items:center;font-size:15px;line-height:1.2;width:46px;flex:0 1 46px}
 #days svg{width:100%;height:46px;overflow:visible}
 #days .t{font-weight:600;text-decoration:underline;text-underline-offset:3px}
-#days div:nth-child(n+6){font-weight:800;color:#0b46c4;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}#days div:nth-child(7){color:#d00f1c}
+#days div:nth-child(n+6){font-weight:800;color:#0b46c4}#days span{display:grid;place-items:center;width:28px;height:32px;margin-top:2px;padding-top:3px;background:#fff;border-radius:50%/60% 60% 40% 40%}#days div:nth-child(7){color:#d00f1c}
 #sync:empty{display:none}#sync{font-size:14px;width:100%}
 .bit{position:absolute;left:50%;top:45%;width:16px;height:16px;border-radius:4px;pointer-events:none}
 dialog{border:0;border-radius:28px;background:var(--paper);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px);padding:22px;overflow-y:auto}
@@ -258,7 +258,7 @@ function draw(){
   $('cards').innerHTML=plan.steps.map((s,i)=>{const d=done().includes(s.id);return `<li style="left:${S[i][0]};top:${S[i][1]}%"><button class="card${d?' done':''}${fresh===s.id?' new':''}" data-id="${esc(s.id)}" aria-pressed="${d}">${img(s.icon)}<span>${esc(s.name)}</span>${d?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${MARK[plan.mark]||MARK.o}"/></svg>`:''}</button></li>`}).join('');fresh='';
   const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);
   $('days').innerHTML=[...'월화수목금토일'].map((w,i)=>{const k=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i)),v=log[k],x=pick(k),got=v?.full&&!(k===today&&!open);
-    return `<div class="${k===today?'t':''}" role="img" aria-label="${w}요일 ${got?PAL[x.pal][0]+' 나왔어요':''}"><svg viewBox="0 0 300 390">${got?pal(x.pal,10,70,280):k===today||v?.done?.length?paint(x,'d'+i):`<path d="${EGG}" fill="#fff" opacity=".55"/>`}</svg>${w}</div>`}).join('');
+    return `<div class="${k===today?'t':''}" role="img" aria-label="${w}요일 ${got?PAL[x.pal][0]+' 나왔어요':''}"><svg viewBox="0 0 300 390">${got?pal(x.pal,10,70,280):k===today||v?.done?.length?paint(x,'d'+i):`<path d="${EGG}" fill="#fff" opacity=".55"/>`}</svg><span>${w}</span></div>`}).join('');
   $('reset').hidden=!done().length;
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;

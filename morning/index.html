@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>아침 루틴</title>
 <meta name="claude:search" content="태블릿에서 쓰는 어린이 아침 루틴 화면. 가운데 큰 알이 있고 양쪽에 그림 카드가 네 장씩 있다. 할 일을 마치고 카드를 누르면 동그라미가 그려지고 알이 흔들리며 금이 간다. 다 하면 알이 깨지고 공룡, 사자, 자동차 같은 친구가 나온다. 친구가 텐텐, 젤리, 사탕, 초콜릿 같은 간식을 가져오는 날도 있다. 카드 그림의 주인공은 남자, 여자, 토끼, 곰, 호랑이, 로봇 중에서 고른다. 알의 무늬와 친구는 날마다 무작위로 뽑히고, 모두 한 번씩 나온 뒤에 다시 섞인다. Kids morning routine chart, visual schedule, egg hatching reward.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#8fd3f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아침 루틴">
@@ -11,12 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#4a2a12;--red:#e2362a;--peach:#ffe3c9;--paper:#fff8ea;--grass:#7cc36a}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
 html,body{height:100%}
 body{margin:0;background:var(--grass);color:var(--ink);font:17px/1.45 "IBM Plex Sans KR","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 h1,h2,button,b{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
 h1,h2,p{margin:0}
-button{border:0;color:inherit;font-size:18px;min-height:48px;cursor:pointer;touch-action:manipulation}
+button{border:0;color:inherit;font-size:18px;min-height:48px;cursor:pointer}
 :focus-visible{outline:4px solid #2b62c9;outline-offset:3px}
 [hidden]{display:none!important}
 #app{height:100%;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#8fd3f5,#dff4fb 62%)}
@@ -59,6 +59,7 @@ footer{min-height:84px}
 #days div{display:grid;justify-items:center;font-size:15px;line-height:1.2;width:46px;flex:0 1 46px}
 #days svg{width:100%;height:46px;overflow:visible}
 #days .t{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#days div:nth-child(n+6){font-weight:800;color:#0b46c4;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}#days div:nth-child(7){color:#d00f1c}
 #sync:empty{display:none}#sync{font-size:14px;width:100%}
 .bit{position:absolute;left:50%;top:45%;width:16px;height:16px;border-radius:4px;pointer-events:none}
 dialog{border:0;border-radius:28px;background:var(--paper);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px);padding:22px;overflow-y:auto}
@@ -334,4 +335,7 @@ function watch(){
 })();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({draft}));const back=d=>{if(d?.draft)open(d.draft)};if(hot?.ready)hot.ready(back);else back(hot?.data);
 }
+// no zooming: touch-action above covers most browsers, this covers the ones that ignore it (iPad)
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 </script></body></html>

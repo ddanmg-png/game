@@ -132,7 +132,7 @@ const K='stroke="#4a2a12" stroke-width="5" stroke-linejoin="round" stroke-lineca
 // the friends: name, picture in img/pal/, its size, group (0 animal, 1 vehicle, 2 dinosaur). Records store the position, so add new ones at the end only.
 const PAL=[
 ['티라노가','dino',353,379,2], ['사자가','lion',351,375,0], ['자동차가','car',418,283,1], ['토끼가','rabbit',279,389,0],
-['소방차가','firetruck',440,355,1], ['펭귄이','penguin',324,359,0], ['로켓이','rocket',332,379,1], ['코끼리가','elephant',416,353,0],
+['소방차가','firetruck',440,355,1], ['펭귄이','penguin',324,359,0], ['로켓이','rocket',332,379,1], ['코끼리가','elephant2',480,399,0],
 ['포크레인이','excavator',439,338,1], ['강아지가','dog',311,352,0], ['비행기가','plane',450,271,1], ['헬리콥터가','heli',432,318,1],
 ['트리케라톱스가','tricera',443,364,2], ['브라키오가','brachio',346,369,2], ['프테라노돈이','ptera',463,285,2], ['고양이가','cat',339,364,0],
 ['판다가','panda',303,362,0], ['호랑이가','tiger',349,358,0], ['기린이','giraffe',231,390,0], ['기차가','train',457,358,1],
@@ -140,8 +140,15 @@ const PAL=[
 ['박쥐가','bat',460,302,0], ['고래가','whale',423,345,0], ['돌고래가','dolphin',425,305,0], ['뱀이','snake',319,351,0],
 ['덤프트럭이','dump',444,315,1], ['믹서트럭이','mixer',451,295,1], ['사다리차가','ladder',438,336,1], ['택배차가','delivery',435,298,1],
 ['카캐리어가','carrier',446,270,1], ['불도저가','dozer',449,301,1], ['로드롤러가','roller',439,309,1], ['견인차가','tow',430,323,1],
-['시내버스가','citybus',426,316,1]];
-const LOW=['lion','rabbit','penguin','elephant','dog','cat','panda','giraffe','frog','dino','brachio']; // these sit or stand deep in the shell; the rest ride higher so that wheels and fins show
+['시내버스가','citybus',426,316,1],
+  ['코뿔소가','rhino',480,427,0], ['황소가','bull',461,480,0], ['범고래가','orca',480,406,0], ['악어가','croc',480,425,0],
+  ['하마가','hippo',480,380,0], ['상어가','shark',480,331,0], ['거북이가','turtle',480,340,0], ['북극곰이','polarbear',443,480,0],
+  ['고릴라가','gorilla',389,480,0], ['늑대가','wolf',395,480,0], ['돼지가','pig',480,477,0], ['불가사리가','starfish',480,466,0],
+  ['오징어가','squid',392,480,0], ['열대어가','fish',480,428,0], ['양이','sheep',423,480,0], ['캥거루가','kangaroo',336,480,0],
+  ['말이','horse',392,480,0], ['코알라가','koala',401,480,0], ['너구리가','raccoon',435,480,0], ['안킬로사우르스가','ankylo',480,367,2],
+  ['파라사우가','parasaur',479,480,2], ['플레시오사우르스가','plesio',472,480,2], ['스테고사우르스가','stego',480,343,2], ['렙토르가','raptor',480,433,2],
+  ['스피노사우르스가','spino',480,410,2]];
+const LOW=['lion','rabbit','penguin','elephant2','dog','cat','panda','giraffe','frog','dino','brachio','polarbear','gorilla','wolf','pig','sheep','kangaroo','horse','koala','raccoon','bull','croc','parasaur','raptor','spino']; // these sit or stand deep in the shell; the rest ride higher so that wheels and fins show
 const art=([,id,w,h],k=200/Math.max(w,h))=>`<image href="img/pal/${id}.webp" x="${100-w*k/2}" y="${100-h*k/2}" width="${w*k}" height="${h*k}"/>`;
 // a square cut-out photo in img/, a little larger than the plate so that it pops out of it
 const photo=n=>`<image href="img/treat-${n}.webp" x="-59" y="-59" width="118" height="118"/>`;
@@ -279,7 +286,7 @@ function treats(){const t=draft.treat=treatSet(draft.treat),m=t.all?7:5;$('tw-'+
 const GROUPS=['동물','탈것','공룡'];
 function friends(note){const off=draft.away=away(draft);
   $('fnote').textContent=note||`${PAL.length}가지 중 ${PAL.length-off.length}가지`;
-  if(!$('friends').children.length)$('friends').innerHTML=GROUPS.map((g,j)=>`<details><summary><b>${g}</b> <span></span></summary><button class="all" data-g="${j}"></button><div>${PAL.map((p,i)=>p[4]===j?`<button data-i="${i}"><img loading="lazy" src="img/pal/${p[1]}.webp" alt="">${p[0].slice(0,-1)}</button>`:'').join('')}</div></details>`).join('');
+  if(!$('friends').children.length)$('friends').innerHTML=GROUPS.map((g,j)=>`<details><summary><b>${g}</b> <span></span></summary><button class="all" data-g="${j}"></button><div>${PAL.map((p,i)=>p[4]===j?`<button data-i="${i}"><img loading="lazy" src="img/pal/${p[1]}.webp" alt="">${p[0].slice(0,-1).replace('사우르스','<wbr>사우르스')}</button>`:'').join('')}</div></details>`).join('');
   for(const b of $('friends').querySelectorAll('[data-i]'))b.setAttribute('aria-pressed',!off.includes(+b.dataset.i));
   [...$('friends').children].forEach((d,j)=>{const ids=PAL.flatMap((p,i)=>p[4]===j?[i]:[]),on=ids.filter(i=>!off.includes(i)).length;d.querySelector('span').textContent=`${on}/${ids.length}`;d.querySelector('.all').textContent=on===ids.length?'모두 끄기':'모두 켜기'})}
 function open(d){draft=d||structuredClone(plan);$('mk-'+(draft.mark==='v'?'v':'o')).checked=true;$('f-sound').checked=draft.sound;$('f-name').value=draft.kidName??=names[kid-1];chars();treats();for(const x of $('friends').children)x.open=false;friends();if(!$('dlg').open){$('dlg').showModal();$('dh').focus()}} // not the name field: that would bring up the keyboard

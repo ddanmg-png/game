@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:light;--ink:#4a2a12;--red:#e2362a;--peach:#ffe3c9;--paper:#fff8ea;--grass:#7cc36a}
 *{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--grass);color:var(--ink);font:17px/1.45 "IBM Plex Sans KR","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 h1,h2,button,b{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
 h1,h2,p{margin:0}
@@ -28,22 +28,27 @@ h1{font-size:28px;line-height:1.05}
 .pill{background:var(--paper);border-radius:99px;padding:0 18px}
 #stage{position:relative;container-type:size}
 #egg{position:absolute;left:50%;top:50%;width:min(40cqw,76cqh);height:98cqh;transform:translate(-50%,-50%);background:none;padding:0}
-#egg svg{width:100%;height:100%;overflow:visible;display:block}
-.w{transform-origin:150px 365px}
+/* the egg is a stack of pictures of 300x400 units, --u wide each; an animation moves a whole picture, so nothing in it has to be painted again */
+#egg .box{display:block;width:100%;height:100%;container-type:size;pointer-events:none}
+.lay{--u:min(100cqw/300,100cqh/400);position:absolute;left:calc(50% - 150*var(--u));top:calc(50% - 200*var(--u));width:calc(300*var(--u));height:calc(400*var(--u))}
+.lay svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.w{display:block;position:absolute;inset:0;transform-origin:50% 91.25%}
 .shake .w{animation:sh .75s}
 .hatch .w{animation:sh .5s 3}
 .hop .pal{animation:hop .6s}
 @keyframes sh{15%{transform:rotate(-7deg)}35%{transform:rotate(6deg)}55%{transform:rotate(-4deg)}75%{transform:rotate(3deg)}}
-@keyframes hop{40%{transform:translateY(-34px) scale(1)}70%{transform:translateY(0) scale(1.05,.94)}}
+@keyframes hop{40%{transform:translateY(calc(-34*var(--u))) scale(1)}70%{transform:translateY(0) scale(1.05,.94)}}
 .top{transition:transform .8s cubic-bezier(.2,.8,.4,1),opacity .5s .4s}
-.open .top{transform:translate(60px,-230px) rotate(38deg);opacity:0}
-.pal{transform-origin:150px 300px;transform:translateY(120px) scale(.2);opacity:0;transition:transform .8s .15s cubic-bezier(.3,1.7,.5,1),opacity .1s .15s}
+.top{transform-origin:0 0}.open .top{transform:translate(calc(60*var(--u)),calc(-230*var(--u))) rotate(38deg);opacity:0}
+.pal{transform-origin:50% 75%;transform:translateY(calc(120*var(--u))) scale(.2);opacity:0;transition:transform .8s .15s cubic-bezier(.3,1.7,.5,1),opacity .1s .15s}
 .open .pal{transform:none;opacity:1}
-.treat{transform:translate(246px,150px) scale(0);transition:transform .6s .75s cubic-bezier(.3,1.7,.5,1)}.open .treat{transform:translate(246px,150px)}
-.rays{opacity:0;transform-origin:150px 150px}.open .rays{opacity:1;animation:sp 30s linear infinite}
+.treat{--x:246;--s:1;transform-origin:0 0;transform:translate(calc(var(--x)*var(--u)),calc(150*var(--u))) scale(0);transition:transform .6s .75s cubic-bezier(.3,1.7,.5,1)}.open .treat{transform:translate(calc(var(--x)*var(--u)),calc(150*var(--u))) scale(var(--s))}
+.rays{opacity:0;transform-origin:50% 37.5%}.open .rays{opacity:1;animation:sp 30s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#cards{list-style:none;margin:0;padding:0}
-#cards li{position:absolute;width:var(--w);transform:translate(-50%,-50%);--w:min(13.6cqw,26cqh)}
+/* the cards and the egg keep a layer of their own all the time: one made at the moment of a check can show up as a screen of plain colour first */
+#cards,.w,.rays{will-change:transform}
+#cards{list-style:none;margin:0;padding:0;position:absolute;inset:0;pointer-events:none}
+#cards li{pointer-events:auto;position:absolute;width:var(--w);transform:translate(-50%,-50%);--w:min(13.6cqw,26cqh)}
 .card{position:relative;display:block;width:100%;padding:0;background:var(--peach);border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #4a2a1240;transition:transform .15s}
 .card:active{transform:scale(.95)}
 .card img{display:block;width:100%;aspect-ratio:1/1.22;object-fit:cover;object-position:50% 60%;border-bottom:3px solid var(--ink);pointer-events:none}
@@ -51,7 +56,7 @@ h1{font-size:28px;line-height:1.05}
 .card span{display:block;padding:5px 2px 6px;font-size:clamp(15px,calc(var(--w)*.165),27px);line-height:1.15;word-break:keep-all}
 .card svg{position:absolute;left:4%;top:3%;width:92%;pointer-events:none}
 .card svg path{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300}
-.card.done{background:#ffd23f}
+.card.done span{background:#ffd23f}
 .card.new svg path{animation:dr .5s ease-out}
 @keyframes dr{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
 footer{min-height:84px}
@@ -79,7 +84,7 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px}
 .end button{border-radius:16px;padding:0 18px;background:var(--peach)}
 .end .save{background:var(--red);color:#fff}
 @media(max-width:560px){#chars,#kinds{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(orientation:portrait){#cards li{--w:min(21cqw,17cqh)}#egg{width:64cqw;height:46cqh}.treat{transform:translate(304px,150px) scale(0)}.open .treat{transform:translate(304px,150px) scale(1.15)}#say{order:9;flex:1 0 100%}#edit{margin-left:auto}}
+@media(orientation:portrait){#cards li{--w:min(21cqw,17cqh)}#egg{width:64cqw;height:46cqh}.treat{--x:304;--s:1.15}#say{order:9;flex:1 0 100%}#edit{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app">
@@ -181,11 +186,13 @@ const oldPick=k=>{const o=kid-1;const [y,m,d]=k.split('-').map(Number),n=Math.ro
 const paint=(e,id)=>`<clipPath id="${id}"><path d="${EGG}"/></clipPath><g clip-path="url(#${id})"><path fill="${COL[e.col][0]}" d="M0 0h300v390H0z"/>${PAT[e.pat](COL[e.col])}<path fill="#4a2a12" opacity=".13" d="M300 60V390H40C200 380 270 250 226 40z"/><ellipse cx="92" cy="112" rx="22" ry="44" transform="rotate(24 92 112)" fill="#fff" opacity=".5"/></g><path d="${EGG}" fill="none" stroke="#4a2a12" stroke-width="7"/>`;
 const CRACK=['M150 312L166 280 148 246 168 212','M122 268L150 312 180 274','M180 274L202 240 190 204 208 170','M180 274L212 302 240 272','M122 268L90 304 62 272M148 246L120 222 126 190','M122 268L100 236 112 200 92 168','M62 272L38 288M240 272L262 288M168 212L152 176 166 144M202 240L232 222'];
 const NEST='<g stroke="#6b3f1d" stroke-width="4" stroke-linecap="round"><path fill="#c08a4e" d="M14 326C60 350 240 350 286 326 300 372 250 398 150 398S0 372 14 326z"/><path fill="none" d="M24 346L90 372M44 340L150 380M100 350L210 384M170 354L250 370M276 340L190 378M8 336L40 326M292 336L262 324M60 386L130 366M240 388L160 364"/></g>';
-function eggSvg(e,t){return `<svg viewBox="0 0 300 400" aria-hidden="true"><defs><clipPath id="ct"><path d="M-20-20H320V292L${[...ZIG].reverse().map(p=>p.join(' ')).join('L')}L-20 292z"/></clipPath><clipPath id="cb"><path d="M-20 292L${Z}L320 292V420H-20z"/></clipPath></defs>
-<g class="rays" fill="#fff6c4">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 150 150)" d="M150 150L128-35H172z"/>`).join('')}</g>
-<g class="w"><g class="pal"><g id="pal" ${K} fill="none">${art(PAL[e.pal])}</g></g><g clip-path="url(#cb)">${paint(e,'e1')}</g><g class="top"><g clip-path="url(#ct)">${paint(e,'e2')}</g></g>
-<g clip-path="url(#e1)"><path id="edge" d="M${Z}" fill="none" ${K} style="stroke-width:7"/></g>
-<g id="cr" fill="none" stroke="#4a2a12" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${CRACK.map(d=>`<path d="${d}"/>`).join('')}</g></g>${NEST}${t?`<g class="treat"><circle r="54" fill="#fff8ea" ${K}/><g ${K} style="stroke-width:4">${t[1]}</g></g>`:''}</svg>`}
+function eggSvg(e,t){const lay=(c,x)=>`<svg class="${c}" viewBox="0 0 300 400" aria-hidden="true">${x}</svg>`;return `<span class="box"><span class="lay">${
+lay('rays',`<g fill="#fff6c4">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 150 150)" d="M150 150L128-35H172z"/>`).join('')}</g>`)}<span class="w">${
+lay('pal',`<g id="pal" ${K} fill="none">${art(PAL[e.pal])}</g>`)}${
+lay('',`<defs><clipPath id="cb"><path d="M-20 292L${Z}L320 292V420H-20z"/></clipPath></defs><g clip-path="url(#cb)">${paint(e,'e1')}</g><g clip-path="url(#e1)"><path id="edge" d="M${Z}" fill="none" ${K} style="stroke-width:7"/></g>`)}${
+lay('top',`<defs><clipPath id="ct"><path d="M-20-20H320V292L${[...ZIG].reverse().map(p=>p.join(' ')).join('L')}L-20 292z"/></clipPath></defs><g clip-path="url(#ct)">${paint(e,'e2')}</g>`)}${
+lay('',`<g id="cr" fill="none" stroke="#4a2a12" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${CRACK.map(d=>`<path d="${d}"/>`).join('')}</g>`)}</span>${
+lay('',NEST)}${t?lay('treat',`<circle r="54" fill="#fff8ea" ${K}/><g ${K} style="stroke-width:4">${t[1]}</g>`):''}</span></span>`}
 
 // fill the opening: as large as fits between the side cards; vehicles rest on the shell so their wheels show, the others stand inside it
 function fit(vehicle,room){const g=$('pal'),b=g.getBBox();if(!b.width)return;const bottom=vehicle?294:326,k=Math.min((room?262:300)/(b.width+6),(bottom-2)/(b.height+6));g.setAttribute('transform',`translate(${(room?136:150)-k*(b.x+b.width/2)} ${bottom-k*(b.y+b.height+3)}) scale(${k})`)}
@@ -235,7 +242,7 @@ function sound(k){if(!plan.sound)return;try{ac??=new AudioContext();ac.resume();
   if(k==='hop'){note(520,0,.15);note(780,.1,.2)}}catch{}}
 
 /* ---------- drawing ---------- */
-const egg=$('egg');let hatchT=0;
+const egg=$('egg');let hatchT=0,cardsKey='',weekHtml='';
 const play=c=>{egg.classList.remove('shake','hop');void egg.offsetWidth;egg.classList.add(c)};
 function spots(n){const P=matchMedia('(orientation:portrait)').matches,L=Math.ceil(n/2),out=[];
   for(let i=0;i<n;i++){const right=i>=L,m=right?n-L:L,j=right?i-L:i,end=m>2&&(j===0||j===m-1);
@@ -254,26 +261,35 @@ function draw(){
   $('edge').style.display=open?'':'none';
   egg.setAttribute('aria-label',open?name+(t0?` ${t0[0]} 가져왔어요`:' 나왔어요'):'오늘의 알');
   $('say').textContent=!n?'할 일을 추가해 주세요':open?(t0?`${name} ${t0[0]} 가져왔어요!`:`${name} 나왔어요!`):f?'어? 알이 움직여요!':c?`${c}개 했어요! ${n-c}개 남았어요`:'오늘은 누가 나올까요?';
-  const S=spots(n);
-  $('cards').innerHTML=plan.steps.map((s,i)=>{const d=done().includes(s.id);return `<li style="left:${S[i][0]};top:${S[i][1]}%"><button class="card${d?' done':''}${fresh===s.id?' new':''}" data-id="${esc(s.id)}" aria-pressed="${d}">${img(s.icon)}<span>${esc(s.name)}</span>${d?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${MARK[plan.mark]||MARK.o}"/></svg>`:''}</button></li>`}).join('');fresh='';
+  // the cards are built once; a check changes only its own card, so the pictures never blink and a finger already on another card is not lost
+  const S=spots(n),ck=JSON.stringify([plan.char,plan.steps,S]),ul=$('cards');
+  if(cardsKey!==ck){cardsKey=ck;ul.innerHTML=plan.steps.map((s,i)=>`<li style="left:${S[i][0]};top:${S[i][1]}%"><button class="card" data-id="${esc(s.id)}">${img(s.icon,plan.char||'boy')}<span>${esc(s.name)}</span></button></li>`).join('')}
+  plan.steps.forEach((s,i)=>{const b=ul.children[i].firstChild,d=done().includes(s.id),m=d?MARK[plan.mark]||MARK.o:'';b.setAttribute('aria-pressed',d);b.classList.toggle('done',d);
+    if((b.dataset.m||'')===m)return;b.dataset.m=m;b.querySelector('svg')?.remove();b.classList.toggle('new',fresh===s.id);if(m)b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${m}"/></svg>`)});fresh='';
   const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);
-  $('days').innerHTML=[...'월화수목금토일'].map((w,i)=>{const k=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i)),v=log[k],x=pick(k),got=v?.full&&!(k===today&&!open);
-    return `<div class="${k===today?'t':''}" role="img" aria-label="${w}요일 ${got?PAL[x.pal][0]+' 나왔어요':''}"><svg viewBox="0 0 300 390">${got?pal(x.pal,10,70,280):k===today||v?.done?.length?paint(x,'d'+i):`<path d="${EGG}" fill="#fff" opacity=".55"/>`}</svg><span>${w}</span></div>`}).join('');
+  const week=[...'월화수목금토일'].map((w,i)=>{const k=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i)),v=log[k],x=pick(k),got=v?.full&&!(k===today&&!open);
+    return `<div class="${k===today?'t':''}" role="img" aria-label="${w}요일 ${got?PAL[x.pal][0]+' 나왔어요':''}"><svg viewBox="0 0 300 390">${got?pal(x.pal,10,70,280):k===today||v?.done?.length?paint(x,'d'+i):`<path d="${EGG}" fill="#fff" opacity=".55"/>`}</svg><span>${w}</span></div>`}).join('');if(week!==weekHtml)$('days').innerHTML=weekHtml=week;
   $('reset').hidden=!done().length;
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   for(let i=0;i<44;i++){const b=document.createElement('i'),a=Math.random()*6.28,r=180+Math.random()*340;b.className='bit';b.style.background=['#e2362a','#ffd23f','#3f8fe8','#58b368','#ff8fb1'][i%5];$('stage').append(b);
     b.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r-120}px) rotate(${a*200}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+320}px) rotate(${a*500}deg)`,opacity:0}],{duration:2200+Math.random()*900,easing:'ease-out'}).onfinish=()=>b.remove()}}
 function tap(id){
-  const now=Date.now();if(now-(lastTap[id]||0)<1200)return;lastTap[id]=now; // a child's double tap must not undo the mark
-  const d=done(),on=!d.includes(id);log[today]={done:on?[...d,id]:d.filter(x=>x!==id)};log[today].full=full();see();
+  const now=Date.now(),d=done(),on=!d.includes(id);if(now-(lastTap[id]||0)<(on?400:1200))return;lastTap[id]=now; // a child's double tap must not undo the mark
+  log[today]={done:on?[...d,id]:d.filter(x=>x!==id)};log[today].full=full();see();
   for(const k of Object.keys(log).sort().slice(0,-60))delete log[k];
   if(on)fresh=id;
   if(on&&log[today].full){egg.classList.remove('shake');egg.classList.add('hatch');sound('hatch');clearTimeout(hatchT);hatchT=setTimeout(()=>{egg.classList.remove('hatch');draw();confetti()},1500)}
   else if(on){play('shake');sound('tap')}
   push('log');draw();
 }
-$('cards').onclick=e=>{const b=e.target.closest('button');if(b)tap(b.dataset.id)};
+// A card is checked as soon as a finger lands on it: a click would be dropped if the finger slides or another one is resting on the screen.
+// Taking a check away still needs a proper tap. Where the page itself scrolls (a phone on its side) a check waits for the tap too.
+let fromTouch={};const scrolls=()=>document.documentElement.scrollHeight>innerHeight+1;
+$('cards').onpointerdown=e=>{const id=e.target.closest('button')?.dataset.id;if(!id||e.button)return;fromTouch[id]=!done().includes(id)&&!scrolls();if(fromTouch[id])tap(id)};
+$('cards').onclick=e=>{const id=e.target.closest('button')?.dataset.id;if(!id)return;if(!fromTouch[id])tap(id);delete fromTouch[id]};
+document.addEventListener('pointerup',()=>ac?.resume()); // browsers allow sound only once a finger has been lifted
+document.addEventListener('contextmenu',e=>e.preventDefault()); // a long press
 egg.onclick=()=>{if(egg.classList.contains('hatch'))return;play(egg.classList.contains('open')?'hop':'shake');sound('hop')};
 const disarm=()=>{clearTimeout(arm);arm=0;$('reset').textContent='오늘 처음부터'};
 $('reset').onclick=()=>{if(!arm){$('reset').textContent='정말 지울까요?';arm=setTimeout(disarm,4000);return}disarm();delete log[today];lastTap={};push('log');draw()};
